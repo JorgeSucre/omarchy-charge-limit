@@ -69,6 +69,9 @@ function viewState(status, live) {
     // behaviour): "" | "paused" | "draining" | "holding". See chargeState().
     chargeState: "",
     aboveLimit: false,
+    // On AC with charging stopped and the battery neither charging nor
+    // discharging (power_now ~ 0): the laptop runs from the charger.
+    batteryIdle: false,
     persistState: "no",   // "yes" | "no" | "mismatch"
     warning: ""
   }
@@ -91,6 +94,7 @@ function viewState(status, live) {
 
   v.chargeState = chargeState(l.onBattery === true, v.limit, v.capacity, s.status)
   v.aboveLimit = v.chargeState === "paused" || v.chargeState === "draining"
+  v.batteryIdle = batteryIdle(v.chargeState, s.power)
 
   if (v.mode === "configInvalid") v.warning = "warn.configInvalid"
   else if (v.boot === "failed" || v.resume === "failed") v.warning = "warn.serviceFailed"
@@ -119,6 +123,16 @@ function chargeState(onBattery, limit, capacity, status) {
   }
   if (capacity >= limit - 1 && (st === "Not charging" || st === "Full")) return "holding"
   return ""
+}
+
+// power_now is in microwatts; below 0.5 W counts as the battery at rest.
+// Unknown or missing power_now never claims anything.
+var IDLE_UW = 500000
+function batteryIdle(state, power) {
+  if (state !== "paused" && state !== "holding") return false
+  var s = String(power === undefined || power === null ? "" : power)
+  if (!/^[0-9]{1,9}$/.test(s)) return false
+  return parseInt(s, 10) < IDLE_UW
 }
 
 // The single place a click turns into a command. null means: do nothing (no
@@ -169,9 +183,9 @@ function persistKey(view) {
 
 function chargeStateKeys(view) {
   switch (view.chargeState) {
-    case "paused": return { status: "state.paused", hint: "hint.paused" }
-    case "draining": return { status: "state.draining", hint: "hint.draining" }
-    case "holding": return { status: "state.holding", hint: "" }
+    case "paused": return { status: "state.paused", hint: "hint.paused", idle: view.batteryIdle ? "hint.onCharger" : "" }
+    case "draining": return { status: "state.draining", hint: "hint.draining", idle: "" }
+    case "holding": return { status: "state.holding", hint: "", idle: view.batteryIdle ? "hint.onCharger" : "" }
     default: return null
   }
 }
@@ -206,7 +220,7 @@ if (typeof module !== "undefined") {
     parseStatus: parseStatus, validLimit: validLimit, snapSlider: snapSlider,
     viewState: viewState, headerValue: headerValue, savedKey: savedKey,
     serviceKey: serviceKey, canApply: canApply, applyResult: applyResult,
-    chargeState: chargeState, commandFor: commandFor, isInForce: isInForce,
+    chargeState: chargeState, batteryIdle: batteryIdle, commandFor: commandFor, isInForce: isInForce,
     persistKey: persistKey, chargeStateKeys: chargeStateKeys
   }
 }

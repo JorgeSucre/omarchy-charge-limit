@@ -138,6 +138,7 @@ cmd_status() {
   printf 'mismatch\t%s\n' "$mismatch"
   printf 'capacity\t%s\n' "$(read_int "$bat/capacity")"
   printf 'status\t%s\n' "$(head -c 40 "$bat/status" 2>/dev/null | tr -d '\n\t')"
+  printf 'power\t%s\n' "$(read_int "$bat/power_now")"
   printf 'health\t%s\n' "$health"
   printf 'cycles\t%s\n' "$cycles"
   printf 'fan_mode\t%s\n' "$(fan_mode)"

@@ -42,5 +42,6 @@
   "state.holding": "Holding at limit · %1%",
   "hint.paused": "The battery is above the %1% limit, so it is not charging while plugged in. Charging resumes once it is below %1%.",
   "hint.draining": "The battery is above the %1% limit and is discharging while plugged in, down to %1%.",
+  "hint.onCharger": "Running on the charger; the battery is at rest.",
   "persist.mismatch": "Mismatch"
 }

@@ -190,6 +190,14 @@ Column {
       font.pixelSize: Style.font.bodySmall
       text: parent.keys && parent.keys.hint !== "" ? section.t(parent.keys.hint).arg(section.num(section.view.limit || 0)) : ""
     }
+    PlainText {
+      visible: !!parent.keys && parent.keys.idle !== ""
+      width: parent.width
+      wrapMode: Text.WordWrap
+      opacity: 0.75
+      font.pixelSize: Style.font.bodySmall
+      text: parent.keys && parent.keys.idle !== "" ? section.t(parent.keys.idle) : ""
+    }
   }
 
   // ---------- Presets ----------
